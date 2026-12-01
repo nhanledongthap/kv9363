@@ -79,14 +79,13 @@
 
   <!-- ================= GIAO DIỆN ỨNG DỤNG CHÍNH ================= -->
   <div id="appShell" class="hidden min-h-screen flex flex-col">
-    <!-- Top Navbar + Navigation Tabs -->
     <header class="sticky top-0 z-30 bg-bhx-green text-white shadow-md">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div class="flex items-center gap-3">
           <span class="rounded-lg bg-bhx-yellow px-2.5 py-1 text-sm font-black text-bhx-dark">9363</span>
           <div>
             <h1 class="text-base font-bold leading-tight">DASHBOARD VẬN HÀNH KHU VỰC 9363</h1>
-            <p class="text-[11px] text-emerald-100">Văn Nhẫn • Doanh thu, Ngành hàng, Siêu thị & Target</p>
+            <p class="text-[11px] text-emerald-100">Văn Nhẫn • Doanh thu, Ngành hàng, Siêu thị, Fresh & Target</p>
           </div>
         </div>
 
@@ -96,7 +95,7 @@
           </span>
           <div class="text-right hidden sm:block">
             <div id="userDisplayName" class="text-xs font-bold">Văn Nhẫn</div>
-            <div id="userDisplayRole" class="text-[11px] text-emerald-100">Quản lý khu vực</div>
+            <div id="userDisplayRole" class="text-[11px] text-emerald-100">Quản trị (ADMIN)</div>
           </div>
           <button id="logoutBtn" class="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold hover:bg-white/25 transition">
             Đăng xuất
@@ -104,7 +103,7 @@
         </div>
       </div>
 
-      <!-- 4 Trang Điều Hướng -->
+      <!-- 5 Trang Điều Hướng -->
       <nav class="bg-bhx-dark/90 border-t border-white/10">
         <div class="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 text-xs">
           <button data-page="home" class="nav-btn nav-active shrink-0 rounded-lg px-4 py-2 transition">
@@ -116,6 +115,9 @@
           <button data-page="stores" class="nav-btn shrink-0 rounded-lg px-4 py-2 text-emerald-100 hover:bg-white/10 transition">
             Siêu thị
           </button>
+          <button data-page="fresh" class="nav-btn shrink-0 rounded-lg px-4 py-2 text-emerald-100 hover:bg-white/10 transition">
+            Fresh
+          </button>
           <button data-page="target" class="nav-btn shrink-0 rounded-lg px-4 py-2 text-emerald-100 hover:bg-white/10 transition">
             Target
           </button>
@@ -123,10 +125,9 @@
       </nav>
     </header>
 
-    <!-- Main Container -->
     <main class="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6">
 
-      <!-- Bộ lọc chung cho Trang chủ / Ngành hàng / Siêu thị -->
+      <!-- Bộ lọc chung -->
       <section id="globalFilterBar" class="rounded-2xl bg-white p-4 card-shadow border border-slate-100">
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 items-end">
           <div>
@@ -165,13 +166,12 @@
         </div>
       </section>
 
-      <!-- Loading Indicator -->
       <div id="loadingBar" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-semibold text-bhx-green flex items-center gap-2">
         <span class="inline-block h-3 w-3 animate-spin rounded-full border-2 border-bhx-green border-t-transparent"></span>
         Đang đồng bộ dữ liệu từ Google Sheets...
       </div>
 
-      <!-- ================= TRANG 1: TRANG CHỦ (BÁO CÁO TỔNG HỢP) ================= -->
+      <!-- ================= TRANG 1: TRANG CHỦ ================= -->
       <div id="page-home" class="page-view space-y-6">
         <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div class="rounded-2xl bg-white p-5 card-shadow border-l-4 border-bhx-green">
@@ -249,7 +249,7 @@
         </section>
       </div>
 
-      <!-- ================= TRANG 2: NGÀNH HÀNG (TỔNG KHU VỰC & TỶ TRỌNG) ================= -->
+      <!-- ================= TRANG 2: NGÀNH HÀNG ================= -->
       <div id="page-categories" class="page-view hidden space-y-6">
         <section class="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div class="rounded-2xl bg-white p-5 card-shadow lg:col-span-2">
@@ -261,7 +261,7 @@
           </div>
           <div class="rounded-2xl bg-white p-5 card-shadow">
             <h3 class="mb-1 text-sm font-extrabold uppercase text-slate-800">Tỷ Trọng Từng Ngành Hàng (%)</h3>
-            <p class="mb-4 text-xs text-slate-500">Top ngành hàng chiếm tỷ trọng cao nhất khu vực</p>
+            <p class="mb-4 text-xs text-slate-500">Cơ cấu doanh thu toàn khu vực</p>
             <div class="h-80">
               <canvas id="categoryShareChart"></canvas>
             </div>
@@ -289,7 +289,7 @@
         </section>
       </div>
 
-      <!-- ================= TRANG 3: SIÊU THỊ (BÁO CÁO TỔNG & NGÀNH HÀNG THEO SIÊU THỊ) ================= -->
+      <!-- ================= TRANG 3: SIÊU THỊ ================= -->
       <div id="page-stores" class="page-view hidden space-y-6">
         <section class="rounded-2xl bg-white p-5 card-shadow">
           <div class="flex flex-wrap items-end justify-between gap-4">
@@ -299,7 +299,6 @@
             </div>
           </div>
 
-          <!-- Thẻ tổng hợp của siêu thị được chọn -->
           <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <div class="rounded-xl bg-emerald-50/70 p-4 border border-emerald-100">
               <div class="text-[11px] font-bold uppercase text-slate-500">Tổng Doanh Thu ST</div>
@@ -324,7 +323,6 @@
           </div>
         </section>
 
-        <!-- Biểu đồ tổng ngành hàng của siêu thị -->
         <section class="rounded-2xl bg-white p-5 card-shadow">
           <h3 class="mb-4 text-sm font-extrabold uppercase text-slate-800">Biểu Đồ Doanh Thu Ngành Hàng Của Siêu Thị</h3>
           <div class="h-80">
@@ -332,7 +330,6 @@
           </div>
         </section>
 
-        <!-- Bảng chi tiết từng ngành hàng của siêu thị bên dưới -->
         <section class="rounded-2xl bg-white p-5 card-shadow overflow-hidden">
           <h3 class="mb-3 text-sm font-extrabold uppercase text-slate-800">Chi Tiết Từng Ngành Hàng Của Siêu Thị</h3>
           <div class="overflow-x-auto">
@@ -352,7 +349,122 @@
         </section>
       </div>
 
-      <!-- ================= TRANG 4: TARGET (CHỈ ADMIN MỚI ĐƯỢC CHỈNH) ================= -->
+      <!-- ================= TRANG 4: BÁO CÁO HIỆU QUẢ BÁN FRESH (HQFRESH) ================= -->
+      <div id="page-fresh" class="page-view hidden space-y-6">
+        <!-- 4 Thẻ KPI Fresh -->
+        <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-2xl bg-white p-5 card-shadow border-l-4 border-bhx-green">
+            <div class="text-xs font-semibold uppercase text-slate-400">DT FRESH Tính Giá Vốn</div>
+            <div id="freshKpiRev" class="mt-2 text-2xl font-extrabold text-slate-900">0 đ</div>
+            <div id="freshKpiMargin" class="mt-1 text-xs font-semibold text-bhx-green">Biên LN lũy kế: 0.00%</div>
+          </div>
+
+          <div class="rounded-2xl bg-white p-5 card-shadow border-l-4 border-emerald-500">
+            <div class="text-xs font-semibold uppercase text-slate-400">LN Lũy Kế Fresh</div>
+            <div id="freshKpiProfit" class="mt-2 text-2xl font-extrabold text-bhx-dark">0 đ</div>
+            <div class="mt-1 text-xs font-medium text-slate-500">Lợi nhuận gộp lũy kế khu vực</div>
+          </div>
+
+          <div class="rounded-2xl bg-white p-5 card-shadow border-l-4 border-bhx-orange">
+            <div class="text-xs font-semibold uppercase text-slate-400">Chênh Lệch LN vs 3 Tháng Trước</div>
+            <div id="freshKpiDiff3m" class="mt-2 text-2xl font-extrabold text-bhx-green">0 đ</div>
+            <div id="freshKpiPrev3m" class="mt-1 text-xs font-medium text-slate-500">LN TB 3 tháng trước: 0 đ</div>
+          </div>
+
+          <div class="rounded-2xl bg-white p-5 card-shadow border-l-4 border-bhx-yellow">
+            <div class="text-xs font-semibold uppercase text-slate-400">Giá Vốn Cơ Bản Hôm Nay</div>
+            <div id="freshKpiCostToday" class="mt-2 text-2xl font-extrabold text-slate-900">0 đ</div>
+            <div class="mt-1 text-xs font-medium text-slate-500">Cập nhật theo ngày mới nhất</div>
+          </div>
+        </section>
+
+        <!-- Ngành hàng lợi nhuận tốt & chưa tốt + Biểu đồ -->
+        <section class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div class="rounded-2xl bg-white p-5 card-shadow lg:col-span-2">
+            <h3 class="mb-1 text-sm font-extrabold uppercase text-slate-800">Lợi Nhuận Lũy Kế Theo Ngành Hàng Fresh</h3>
+            <p class="mb-4 text-xs text-slate-500">Đơn vị: Triệu đồng</p>
+            <div class="h-72">
+              <canvas id="freshCategoryChart"></canvas>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Ngành hàng LN tốt -->
+            <div class="rounded-2xl bg-white p-4 card-shadow border border-emerald-200">
+              <h4 class="text-xs font-extrabold uppercase text-bhx-green mb-2.5">Ngành Hàng Lợi Nhuận Tốt</h4>
+              <div id="freshGoodCatList" class="space-y-2 text-xs"></div>
+            </div>
+
+            <!-- Ngành hàng LN chưa tốt -->
+            <div class="rounded-2xl bg-white p-4 card-shadow border border-red-200">
+              <h4 class="text-xs font-extrabold uppercase text-red-600 mb-2.5">Ngành Hàng LN Chưa Tốt / Cần Tối Ưu</h4>
+              <div id="freshWeakCatList" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tổng hợp theo từng siêu thị -->
+        <section class="rounded-2xl bg-white p-5 card-shadow overflow-hidden">
+          <h3 class="mb-3 text-sm font-extrabold uppercase text-slate-800">Hiệu Quả Bán Fresh Theo Từng Siêu Thị</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase text-slate-500">
+                  <th class="px-3 py-3 text-center">#</th>
+                  <th class="px-3 py-3">Mã ST</th>
+                  <th class="px-3 py-3">Tên Siêu Thị</th>
+                  <th class="px-3 py-3 text-right">DT FRESH</th>
+                  <th class="px-3 py-3 text-right">LN Lũy Kế</th>
+                  <th class="px-3 py-3 text-right">Biên LN (%)</th>
+                  <th class="px-3 py-3 text-right">LN TB 3T Trước</th>
+                  <th class="px-3 py-3 text-right">Chênh Lệch 3T</th>
+                </tr>
+              </thead>
+              <tbody id="freshStoreTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Chi tiết từng siêu thị & ngành hàng Fresh -->
+        <section class="rounded-2xl bg-white p-5 card-shadow overflow-hidden">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold uppercase text-slate-800">Chi Tiết Từng Siêu Thị & Ngành Hàng Fresh</h3>
+              <p class="text-xs text-slate-500">Xem đầy đủ DT tính giá vốn, LN lũy kế, tỉ lệ DT/giá vốn và chênh lệch 3 tháng trước</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="freshStoreFilter" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold">
+                <option value="ALL">Tất cả siêu thị</option>
+              </select>
+              <select id="freshProfitFilter" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold">
+                <option value="ALL">Tất cả trạng thái LN</option>
+                <option value="NEG">Chỉ xem dòng LN lũy kế âm</option>
+                <option value="POS">Chỉ xem dòng LN lũy kế dương</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase text-slate-500">
+                  <th class="px-3 py-3">Siêu thị</th>
+                  <th class="px-3 py-3">Ngành hàng</th>
+                  <th class="px-3 py-3 text-right">SL Nhập Hôm Nay</th>
+                  <th class="px-3 py-3 text-right">Giá Vốn Hôm Nay</th>
+                  <th class="px-3 py-3 text-right">DT FRESH</th>
+                  <th class="px-3 py-3 text-right">Tỉ Lệ DT/GV</th>
+                  <th class="px-3 py-3 text-right">LN Lũy Kế</th>
+                  <th class="px-3 py-3 text-right">Chênh Lệch 3T</th>
+                </tr>
+              </thead>
+              <tbody id="freshDetailTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= TRANG 5: TARGET ================= -->
       <div id="page-target" class="page-view hidden space-y-6">
         <section class="rounded-2xl bg-white p-5 card-shadow">
           <div class="flex flex-wrap items-center justify-between gap-4">
@@ -380,18 +492,10 @@
                   <th class="px-3 py-3">Mã ST</th>
                   <th class="px-3 py-3">Tên Siêu Thị</th>
                   <th class="px-3 py-3 text-right">Target Năm</th>
-                  <th class="px-2 py-3 text-right">T1</th>
-                  <th class="px-2 py-3 text-right">T2</th>
-                  <th class="px-2 py-3 text-right">T3</th>
-                  <th class="px-2 py-3 text-right">T4</th>
-                  <th class="px-2 py-3 text-right">T5</th>
-                  <th class="px-2 py-3 text-right">T6</th>
-                  <th class="px-2 py-3 text-right">T7</th>
-                  <th class="px-2 py-3 text-right">T8</th>
-                  <th class="px-2 py-3 text-right">T9</th>
-                  <th class="px-2 py-3 text-right">T10</th>
-                  <th class="px-2 py-3 text-right">T11</th>
-                  <th class="px-2 py-3 text-right">T12</th>
+                  <th class="px-2 py-3 text-right">T1</th><th class="px-2 py-3 text-right">T2</th><th class="px-2 py-3 text-right">T3</th>
+                  <th class="px-2 py-3 text-right">T4</th><th class="px-2 py-3 text-right">T5</th><th class="px-2 py-3 text-right">T6</th>
+                  <th class="px-2 py-3 text-right">T7</th><th class="px-2 py-3 text-right">T8</th><th class="px-2 py-3 text-right">T9</th>
+                  <th class="px-2 py-3 text-right">T10</th><th class="px-2 py-3 text-right">T11</th><th class="px-2 py-3 text-right">T12</th>
                   <th class="px-3 py-3 text-center">Thao tác</th>
                 </tr>
               </thead>
@@ -436,14 +540,36 @@
         byCategory: [
           { category: "Thịt", revenue: 1580000000, convertedRevenue: 1896000000, sllRevenue: 0, tiktokRevenue: 0, shareRate: 0.2344 },
           { category: "Cá (Hải sản)", revenue: 1120000000, convertedRevenue: 1120000000, sllRevenue: 0, tiktokRevenue: 0, shareRate: 0.1662 },
-          { category: "Rau Củ Quả CL", revenue: 940000000, convertedRevenue: 1034000000, sllRevenue: 0, tiktokRevenue: 0, shareRate: 0.1395 },
-          { category: "Bánh kẹo - Trà - Cà phê - Bột Dinh Dưỡng các loại", revenue: 890000000, convertedRevenue: 890000000, sllRevenue: 0, tiktokRevenue: 0, shareRate: 0.132 },
-          { category: "Trứng", revenue: 510000000, convertedRevenue: 510000000, sllRevenue: 0, tiktokRevenue: 0, shareRate: 0.0757 }
+          { category: "Rau Củ Quả CL", revenue: 940000000, convertedRevenue: 1034000000, sllRevenue: 0, tiktokRevenue: 0, shareRate: 0.1395 }
         ],
         byStoreCategory: [
-          { storeCode: "6220", storeName: "6220 - BHX_AGI_TBI - Thửa 206 Nhà Bàng", category: "Thịt", revenue: 540000000, convertedRevenue: 648000000 },
-          { storeCode: "6220", storeName: "6220 - BHX_AGI_TBI - Thửa 206 Nhà Bàng", category: "Cá (Hải sản)", revenue: 410000000, convertedRevenue: 410000000 },
-          { storeCode: "6119", storeName: "6119 - BHX_AGI_TTO - Thửa 368 Tri Tôn", category: "Thịt", revenue: 590000000, convertedRevenue: 708000000 }
+          { storeCode: "6220", storeName: "6220 - BHX_AGI_TBI - Thửa 206 Nhà Bàng", category: "Thịt", revenue: 540000000, convertedRevenue: 648000000 }
+        ]
+      },
+      fresh: {
+        summary: {
+          totalRevenue: 8978276272,
+          totalProfit: 695927699,
+          profitMargin: 0.0775,
+          prev3mProfit: -320825420,
+          diff3mProfit: 1016753119,
+          todayCost: 283559459
+        },
+        byCategory: [
+          { categoryCode: "1236", category: "Thịt gia cầm gia súc các loại", revenue: 4679929726, profit: 398210752, profitMargin: 0.0851, diff3mProfit: 368220402, negStoreCount: 1 },
+          { categoryCode: "2088", category: "Rau Địa Phương", revenue: 639246496, profit: 95110399, profitMargin: 0.1488, diff3mProfit: 178236409, negStoreCount: 3 },
+          { categoryCode: "1254", category: "Thủy hải sản các loại", revenue: 1420503022, profit: 88842146, profitMargin: 0.0625, diff3mProfit: 211522497, negStoreCount: 3 },
+          { categoryCode: "3002", category: "Trứng các loại", revenue: 568038681, profit: 16688314, profitMargin: 0.0294, diff3mProfit: 16688314, negStoreCount: 9 },
+          { categoryCode: "2087", category: "Rau Đà Lạt", revenue: 448413228, profit: 6637720, profitMargin: 0.0148, diff3mProfit: 102706067, negStoreCount: 12 }
+        ],
+        byStore: [
+          { storeCode: "6220", storeName: "BHX_AGI_TBI - Thửa 206 Nhà Bàng", revenue: 936584312, profit: 93944022, profitMargin: 0.1003, prev3mProfit: -5945435, diff3mProfit: 99889457 },
+          { storeCode: "30256", storeName: "BHX_AGI_CDA - Cần Đăng", revenue: 588445549, profit: 79793887, profitMargin: 0.1356, prev3mProfit: 34939246, diff3mProfit: 44854641 },
+          { storeCode: "50118", storeName: "BHX_AGI_CTO - Chợ Tân Tuyến", revenue: 39536943, profit: -1281542, profitMargin: -0.0324, prev3mProfit: 0, diff3mProfit: -1281542 }
+        ],
+        details: [
+          { month: "202611", storeCode: "6220", storeName: "BHX_AGI_TBI - Thửa 206 Nhà Bàng", category: "Thịt gia cầm gia súc các loại", qtyToday: 185, todayCost: 26510369, revenue: 540000000, revOverCostRatio: "109.2%", profit: 45200000, diff3mProfit: 28100000 },
+          { month: "202611", storeCode: "4684", storeName: "BHX_AGI_CPH - Thửa 145 Vĩnh Thuận (Chợ Vịnh Tre)", category: "Rau Đà Lạt", qtyToday: 43, todayCost: 522504, revenue: 10643670, revOverCostRatio: "86.9%", profit: -1601886, diff3mProfit: 3858535 }
         ]
       },
       targetsList: SAMPLE_TARGETS
@@ -520,17 +646,13 @@
       fetchAllData();
     }
 
-    // Điều hướng 4 trang
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const page = btn.dataset.page;
         document.querySelectorAll(".nav-btn").forEach(b => {
           b.classList.remove("nav-active", "text-emerald-100");
-          if (b.dataset.page === page) {
-            b.classList.add("nav-active");
-          } else {
-            b.classList.add("text-emerald-100");
-          }
+          if (b.dataset.page === page) b.classList.add("nav-active");
+          else b.classList.add("text-emerald-100");
         });
         document.querySelectorAll(".page-view").forEach(v => v.classList.add("hidden"));
         document.getElementById("page-" + page).classList.remove("hidden");
@@ -539,6 +661,7 @@
         if (cachedDashboardData) {
           if (page === "categories") renderCategoriesPage(cachedDashboardData.categories);
           if (page === "stores") renderStoresPage(cachedDashboardData);
+          if (page === "fresh") renderFreshPage(cachedDashboardData.fresh);
           if (page === "target") renderTargetPage(cachedDashboardData);
         }
       });
@@ -556,6 +679,7 @@
         renderHomePage(MOCK_DATA);
         renderCategoriesPage(MOCK_DATA.categories);
         renderStoresPage(MOCK_DATA);
+        renderFreshPage(MOCK_DATA.fresh);
         renderTargetPage(MOCK_DATA);
         return;
       }
@@ -576,6 +700,7 @@
           renderHomePage(json.data);
           renderCategoriesPage(json.data.categories);
           renderStoresPage(json.data);
+          renderFreshPage(json.data.fresh);
           renderTargetPage(json.data);
         } else {
           alert("Lỗi server: " + json.message);
@@ -611,7 +736,6 @@
       document.getElementById("kpiBills").textContent = fmtNum(totalBills);
       document.getElementById("kpiAlerts").textContent = kpis.alertCount || 0;
 
-      // Cảnh báo
       const alertList = document.getElementById("alertList");
       document.getElementById("alertBadgeCount").textContent = `${(alerts || []).length} cảnh báo`;
       if (!alerts || alerts.length === 0) {
@@ -628,7 +752,6 @@
         `).join("");
       }
 
-      // Biểu đồ ngày & top siêu thị
       destroyChart("daily");
       charts.daily = new Chart(document.getElementById("dailyChart").getContext("2d"), {
         type: "bar",
@@ -682,7 +805,6 @@
       `).join("");
     }
 
-    // ================= TRANG NGÀNH HÀNG =================
     function renderCategoriesPage(catData) {
       const byCat = (catData && catData.byCategory) || [];
       const kw = document.getElementById("searchStoreInput").value.trim().toLowerCase();
@@ -728,16 +850,13 @@
       `).join("");
     }
 
-    // ================= TRANG SIÊU THỊ =================
     function renderStoresPage(data) {
       const stores = data.leaderboard || [];
       const select = document.getElementById("selectStoreDetail");
       const prevVal = select.value;
 
       select.innerHTML = stores.map(s => `<option value="${s.storeCode}">${s.storeCode} - ${s.storeName}</option>`).join("");
-      if (prevVal && stores.some(s => s.storeCode === prevVal)) {
-        select.value = prevVal;
-      }
+      if (prevVal && stores.some(s => s.storeCode === prevVal)) select.value = prevVal;
 
       const selectedCode = select.value || (stores[0] && stores[0].storeCode);
       const storeSummary = stores.find(s => s.storeCode === selectedCode) || {
@@ -789,7 +908,132 @@
       if (cachedDashboardData) renderStoresPage(cachedDashboardData);
     });
 
-    // ================= TRANG TARGET (CHỈ ADMIN MỚI ĐƯỢC CHỈNH) =================
+    // ================= TRANG BÁO CÁO HIỆU QUẢ BÁN FRESH =================
+    function renderFreshPage(freshData) {
+      const f = freshData || { summary: {}, byCategory: [], byStore: [], details: [] };
+      const sum = f.summary || {};
+      const byCat = f.byCategory || [];
+      const byStore = f.byStore || [];
+      const details = f.details || [];
+
+      document.getElementById("freshKpiRev").textContent = formatVND(sum.totalRevenue);
+      document.getElementById("freshKpiMargin").textContent = `Biên LN lũy kế: ${((sum.profitMargin || 0) * 100).toFixed(2)}%`;
+      document.getElementById("freshKpiProfit").textContent = formatVND(sum.totalProfit);
+      document.getElementById("freshKpiDiff3m").textContent = (sum.diff3mProfit >= 0 ? "+" : "") + formatVND(sum.diff3mProfit);
+      document.getElementById("freshKpiPrev3m").textContent = `LN TB 3 tháng trước: ${formatVND(sum.prev3mProfit)}`;
+      document.getElementById("freshKpiCostToday").textContent = formatVND(sum.todayCost);
+
+      // Ngành hàng LN tốt vs chưa tốt
+      const goodCats = byCat.filter(c => (c.profitMargin || 0) >= 0.06 && (c.profit || 0) > 0).slice(0, 4);
+      const weakCats = [...byCat].sort((a, b) => (a.profitMargin || 0) - (b.profitMargin || 0)).slice(0, 4);
+
+      document.getElementById("freshGoodCatList").innerHTML = goodCats.length
+        ? goodCats.map(c => `
+            <div class="flex items-center justify-between rounded-lg bg-emerald-50/80 px-3 py-2">
+              <span class="font-bold text-slate-800 truncate pr-2">${c.category}</span>
+              <span class="font-extrabold text-bhx-green shrink-0">${formatVND(c.profit)} (${((c.profitMargin || 0) * 100).toFixed(1)}%)</span>
+            </div>
+          `).join("")
+        : `<div class="text-slate-400">Chưa có dữ liệu</div>`;
+
+      document.getElementById("freshWeakCatList").innerHTML = weakCats.length
+        ? weakCats.map(c => `
+            <div class="flex items-center justify-between rounded-lg bg-red-50/80 px-3 py-2">
+              <span class="font-bold text-slate-800 truncate pr-2">${c.category}</span>
+              <span class="font-extrabold text-red-600 shrink-0">Biên ${((c.profitMargin || 0) * 100).toFixed(1)}% (${c.negStoreCount || 0} ST âm)</span>
+            </div>
+          `).join("")
+        : `<div class="text-slate-400">Chưa có dữ liệu</div>`;
+
+      // Biểu đồ LN lũy kế theo ngành hàng Fresh
+      destroyChart("freshCat");
+      charts.freshCat = new Chart(document.getElementById("freshCategoryChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: byCat.map(c => c.category),
+          datasets: [{
+            label: "LN lũy kế (Triệu đ)",
+            data: byCat.map(c => Math.round((c.profit || 0) / 1e6)),
+            backgroundColor: byCat.map(c => (c.profit || 0) >= 0 ? "#008848" : "#dc2626"),
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      // Bảng tổng hợp theo siêu thị
+      const stBody = document.getElementById("freshStoreTableBody");
+      stBody.innerHTML = byStore.length
+        ? byStore.map((s, idx) => `
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2.5 text-center font-bold text-slate-500">#${idx + 1}</td>
+              <td class="px-3 py-2.5 font-bold">${s.storeCode}</td>
+              <td class="px-3 py-2.5 font-semibold">${s.storeName}</td>
+              <td class="px-3 py-2.5 text-right text-xs">${formatVND(s.revenue)}</td>
+              <td class="px-3 py-2.5 text-right font-bold ${(s.profit || 0) >= 0 ? "text-bhx-green" : "text-red-600"}">${formatVND(s.profit)}</td>
+              <td class="px-3 py-2.5 text-right font-bold">${((s.profitMargin || 0) * 100).toFixed(2)}%</td>
+              <td class="px-3 py-2.5 text-right text-xs">${formatVND(s.prev3mProfit)}</td>
+              <td class="px-3 py-2.5 text-right font-bold ${(s.diff3mProfit || 0) >= 0 ? "text-bhx-green" : "text-red-600"}">${(s.diff3mProfit >= 0 ? "+" : "") + formatVND(s.diff3mProfit)}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="8" class="py-6 text-center text-xs text-slate-400">Chưa có dữ liệu HQFresh</td></tr>`;
+
+      // Dropdown lọc siêu thị chi tiết Fresh
+      const stFilterSel = document.getElementById("freshStoreFilter");
+      const curStFilter = stFilterSel.value;
+      stFilterSel.innerHTML = `<option value="ALL">Tất cả siêu thị</option>` + byStore.map(s =>
+        `<option value="${s.storeCode}">${s.storeCode} - ${s.storeName}</option>`
+      ).join("");
+      if (curStFilter) stFilterSel.value = curStFilter;
+
+      renderFreshDetailsTable(details);
+    }
+
+    function renderFreshDetailsTable(details) {
+      const stCode = document.getElementById("freshStoreFilter").value || "ALL";
+      const profitMode = document.getElementById("freshProfitFilter").value || "ALL";
+      const kw = document.getElementById("searchStoreInput").value.trim().toLowerCase();
+
+      const filtered = (details || []).filter(d => {
+        if (stCode !== "ALL" && d.storeCode !== stCode) return false;
+        if (profitMode === "NEG" && (d.profit || 0) >= 0) return false;
+        if (profitMode === "POS" && (d.profit || 0) < 0) return false;
+        if (kw && !(
+          String(d.storeCode).toLowerCase().includes(kw) ||
+          String(d.storeName).toLowerCase().includes(kw) ||
+          String(d.category).toLowerCase().includes(kw)
+        )) return false;
+        return true;
+      });
+
+      const body = document.getElementById("freshDetailTableBody");
+      if (!filtered.length) {
+        body.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-xs text-slate-400">Không có dòng chi tiết phù hợp</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = filtered.slice(0, 200).map(d => `
+        <tr class="hover:bg-slate-50 ${(d.profit || 0) < 0 ? "bg-red-50/30" : ""}">
+          <td class="px-3 py-2 font-semibold whitespace-nowrap">${d.storeCode} - ${d.storeName.replace(/^BHX_[A-Z]+_[A-Z0-9]+\s*-\s*/, "")}</td>
+          <td class="px-3 py-2 font-bold text-slate-800">${d.category}</td>
+          <td class="px-3 py-2 text-right">${fmtNum(d.qtyToday)}</td>
+          <td class="px-3 py-2 text-right">${formatVND(d.todayCost)}</td>
+          <td class="px-3 py-2 text-right font-semibold">${formatVND(d.revenue)}</td>
+          <td class="px-3 py-2 text-right font-bold">${d.revOverCostRatio || "-"}</td>
+          <td class="px-3 py-2 text-right font-extrabold ${(d.profit || 0) >= 0 ? "text-bhx-green" : "text-red-600"}">${formatVND(d.profit)}</td>
+          <td class="px-3 py-2 text-right font-bold ${(d.diff3mProfit || 0) >= 0 ? "text-bhx-green" : "text-red-600"}">${(d.diff3mProfit >= 0 ? "+" : "") + formatVND(d.diff3mProfit)}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("freshStoreFilter").addEventListener("change", () => {
+      if (cachedDashboardData && cachedDashboardData.fresh) renderFreshDetailsTable(cachedDashboardData.fresh.details);
+    });
+    document.getElementById("freshProfitFilter").addEventListener("change", () => {
+      if (cachedDashboardData && cachedDashboardData.fresh) renderFreshDetailsTable(cachedDashboardData.fresh.details);
+    });
+
+    // ================= TRANG TARGET =================
     function renderTargetPage(data) {
       const canEdit = isAdminUser();
       const note = document.getElementById("targetPermissionNote");
@@ -893,6 +1137,7 @@
       if (!cachedDashboardData) return;
       renderLeaderboardTable(cachedDashboardData.leaderboard || []);
       renderCategoriesPage(cachedDashboardData.categories);
+      if (cachedDashboardData.fresh) renderFreshDetailsTable(cachedDashboardData.fresh.details);
     });
   </script>
 </body>
