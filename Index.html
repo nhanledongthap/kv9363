@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Điều Hành Khu Vực 9363 - Văn Nhẫn</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Font Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            bhx: {
+              green: '#008848',
+              dark: '#006636',
+              light: '#e6f4ed',
+              yellow: '#ffdd00',
+              orange: '#f58220'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #f3f6f4; }
+    .card-shadow { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- ================= MÀN HÌNH ĐĂNG NHẬP ================= -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-bhx-dark via-bhx-green to-emerald-700 p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl">
+      <div class="mb-6 text-center">
+        <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-bhx-green text-2xl font-extrabold text-bhx-yellow shadow-md">
+          9363
+        </div>
+        <h1 class="text-xl font-extrabold text-slate-900">HỆ THỐNG ĐIỀU HÀNH 9363</h1>
+        <p class="mt-1 text-xs font-medium text-slate-500">Khu vực Văn Nhẫn • An Giang</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-600">Tài khoản / Mã NV</label>
+          <input id="loginUser" type="text" required placeholder="Nhập mã nhân viên hoặc username"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-bhx-green focus:outline-none focus:ring-2 focus:ring-bhx-green/20" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-600">Mật khẩu</label>
+          <input id="loginPass" type="password" required placeholder="••••••••"
+            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-bhx-green focus:outline-none focus:ring-2 focus:ring-bhx-green/20" />
+        </div>
+
+        <div id="loginError" class="hidden rounded-lg bg-red-50 p-3 text-xs font-medium text-red-600"></div>
+
+        <button id="loginBtn" type="submit"
+          class="w-full rounded-xl bg-bhx-green py-3 text-sm font-bold text-white shadow-md transition hover:bg-bhx-dark active:scale-[0.99]">
+          ĐĂNG NHẬP HỆ THỐNG
+        </button>
+      </form>
+
+      <div class="mt-6 border-t border-slate-100 pt-4 text-center">
+        <button id="demoBypassBtn" type="button" class="text-xs font-semibold text-bhx-green hover:underline">
+          Xem trước bằng dữ liệu mẫu (Không cần đăng nhập)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GIAO DIỆN DASHBOARD CHÍNH ================= -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <!-- Top Navbar -->
+    <header class="sticky top-0 z-30 bg-bhx-green text-white shadow-md">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div class="flex items-center gap-3">
+          <span class="rounded-lg bg-bhx-yellow px-2.5 py-1 text-sm font-black text-bhx-dark">9363</span>
+          <div>
+            <h1 class="text-base font-bold leading-tight">DASHBOARD VẬN HÀNH & THI ĐUA</h1>
+            <p class="text-[11px] text-emerald-100">Khu vực Văn Nhẫn • Cập nhật realtime từ Google Sheets</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span id="demoBadge" class="hidden rounded-full bg-bhx-orange px-2.5 py-0.5 text-[11px] font-bold text-white">
+            CHẾ ĐỘ DỮ LIỆU MẪU
+          </span>
+          <div class="text-right hidden sm:block">
+            <div id="userDisplayName" class="text-xs font-bold">Văn Nhẫn</div>
+            <div id="userDisplayRole" class="text-[11px] text-emerald-100">Quản lý khu vực</div>
+          </div>
+          <button id="logoutBtn" class="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold hover:bg-white/25 transition">
+            Đăng xuất
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6">
+
+      <!-- Bộ lọc điều khiển -->
+      <section class="rounded-2xl bg-white p-4 card-shadow border border-slate-100">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 items-end">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-500">Cụm siêu thị</label>
+            <select id="filterCluster" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium focus:border-bhx-green focus:bg-white focus:outline-none">
+              <option value="ALL">Tất cả các cụm</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-500">Từ ngày (DD/MM/YYYY)</label>
+            <input id="filterFrom" type="text" placeholder="01/12/2026"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-bhx-green focus:bg-white focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-500">Đến ngày (DD/MM/YYYY)</label>
+            <input id="filterTo" type="text" placeholder="31/12/2026"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-bhx-green focus:bg-white focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-500">Tìm nhanh siêu thị</label>
+            <input id="searchStoreInput" type="text" placeholder="Nhập mã hoặc tên ST..."
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-bhx-green focus:bg-white focus:outline-none" />
+          </div>
+
+          <div class="flex gap-2">
+            <button id="applyFilterBtn" class="flex-1 rounded-xl bg-bhx-green px-4 py-2 text-sm font-bold text-white hover:bg-bhx-dark transition">
+              Lọc dữ liệu
+            </button>
+            <button id="refreshBtn" title="Làm mới dữ liệu" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50 transition">
+              ↻
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Loading Indicator -->
+      <div id="loadingBar" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-semibold text-bhx-green flex items-center gap-2">
+        <span class="inline-block h-3 w-3 animate-spin rounded-full border-2 border-bhx-green border-t-transparent"></span>
+        Đang đồng bộ số liệu mới nhất từ Google Sheets...
+      </div>
+
+      <!-- 4 Thẻ KPI Tổng Quan -->
+      <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-2xl bg-white p-5 card-shadow border-l-4 border-bhx-green">
+          <div class="text-xs font-semibold uppercase text-slate-400">Tổng Doanh Thu Lũy Kế</div>
+          <div id="kpiRevenue" class="mt-2 text-2xl font-extrabold text-slate-900">0 đ</div>
+          <div id="kpiStoreCount" class="mt-1 text-xs font-medium text-slate-500">0 siêu thị ghi nhận</div>
+        </div>
+
+        <div class="rounded-2xl bg-white p-5 card-shadow border-l-4 border-bhx-yellow">
+          <div class="text-xs font-semibold uppercase text-slate-400">Hoàn Thành Target</div>
+          <div id="kpiAchievement" class="mt-2 text-2xl font-extrabold text-bhx-green">0.0%</div>
+          <div id="kpiTarget" class="mt-1 text-xs font-medium text-slate-500">Target: 0 đ</div>
+        </div>
+
+        <div class="rounded-2xl bg-white p-5 card-shadow border-l-4 border-bhx-orange">
+          <div class="text-xs font-semibold uppercase text-slate-400">Tăng Trưởng So Tháng Trước</div>
+          <div id="kpiGrowth" class="mt-2 text-2xl font-extrabold text-slate-900">0.0%</div>
+          <div class="mt-1 text-xs font-medium text-slate-500">So với cùng kỳ tháng liền kề</div>
+        </div>
+
+        <div class="rounded-2xl bg-white p-5 card-shadow border-l-4 border-red-500">
+          <div class="text-xs font-semibold uppercase text-slate-400">Cảnh Báo Vận Hành</div>
+          <div id="kpiAlerts" class="mt-2 text-2xl font-extrabold text-red-600">0</div>
+          <div class="mt-1 text-xs font-medium text-slate-500">ST rớt target / Sell-through &lt; 96%</div>
+        </div>
+      </section>
+
+      <!-- Khu vực Cảnh báo tự động -->
+      <section id="alertSection" class="rounded-2xl bg-white p-5 card-shadow border border-red-100">
+        <div class="mb-3 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-red-100 text-xs font-bold text-red-600">!</span>
+            <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-800">Cảnh Báo Cần Xử Lý Ngay</h2>
+          </div>
+          <span id="alertBadgeCount" class="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700">0 cảnh báo</span>
+        </div>
+        <div id="alertList" class="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
+          <!-- Render danh sách cảnh báo -->
+        </div>
+      </section>
+
+      <!-- Khu vực Biểu đồ -->
+      <section class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div class="rounded-2xl bg-white p-5 card-shadow lg:col-span-2">
+          <h3 class="mb-4 text-sm font-extrabold uppercase text-slate-700">Tiến Độ Doanh Thu & Target Theo Ngày</h3>
+          <div class="h-72">
+            <canvas id="dailyChart"></canvas>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white p-5 card-shadow">
+          <h3 class="mb-4 text-sm font-extrabold uppercase text-slate-700">Top Siêu Thị Dẫn Đầu Doanh Thu</h3>
+          <div class="h-72">
+            <canvas id="topStoreChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bảng Xếp Hạng Chi Tiết Siêu Thị -->
+      <section class="rounded-2xl bg-white p-5 card-shadow overflow-hidden">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold uppercase text-slate-800">Bảng Xếp Hạng & Chỉ Số Thi Đua Siêu Thị</h3>
+            <p class="text-xs text-slate-500">Tô xanh các siêu thị đạt chuẩn Sell-through Cá & Trứng ≥ 96%</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase text-slate-500">
+                <th class="px-3 py-3 text-center">Hạng</th>
+                <th class="px-3 py-3">Mã ST</th>
+                <th class="px-3 py-3">Tên Siêu Thị</th>
+                <th class="px-3 py-3">Cụm</th>
+                <th class="px-3 py-3 text-right">Doanh Thu</th>
+                <th class="px-3 py-3 text-right">Target</th>
+                <th class="px-3 py-3 text-right">% HT</th>
+                <th class="px-3 py-3 text-right">Tăng Trưởng</th>
+                <th class="px-3 py-3 text-center">ST Cá/HS</th>
+                <th class="px-3 py-3 text-center">ST Trứng</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Render rows -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ĐƯỜNG DẪN WEB APP GOOGLE APPS SCRIPT ĐÃ ĐƯỢC CẤU HÌNH SẴN
+    // =========================================================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbxgqtIcwUUWTIc9zSgj2trCaH3DXI_t_dsKECihYKOdPvaY8JpPcr6JlLDzclGcVPn0JQ/exec";
+
+    let currentUser = null;
+    let cachedDashboardData = null;
+    let dailyChartInstance = null;
+    let topStoreChartInstance = null;
+
+    // Dữ liệu mẫu dùng khi bấm nút Xem trước (Demo)
+    const MOCK_DATA = {
+      kpis: {
+        totalRevenue: 4850000000,
+        totalTarget: 4600000000,
+        achievementRate: 1.0543,
+        growthVsPrevMonth: 0.082,
+        storeCount: 8,
+        alertCount: 3
+      },
+      clusters: ["Cụm Long Xuyên", "Cụm Châu Đốc", "Cụm Thoại Sơn"],
+      leaderboard: [
+        { rank: 1, storeCode: "AG01", storeName: "BHX Bình Khánh LX", cluster: "Cụm Long Xuyên", revenue: 780000000, target: 720000000, targetRate: 1.0833, growthRate: 0.125, avgSellThroughFish: 0.978, avgSellThroughEgg: 0.985 },
+        { rank: 2, storeCode: "AG05", storeName: "BHX Mỹ Xuyên", cluster: "Cụm Long Xuyên", revenue: 710000000, target: 680000000, targetRate: 1.0441, growthRate: 0.094, avgSellThroughFish: 0.965, avgSellThroughEgg: 0.972 },
+        { rank: 3, storeCode: "AG12", storeName: "BHX Núi Sam", cluster: "Cụm Châu Đốc", revenue: 650000000, target: 610000000, targetRate: 1.0656, growthRate: 0.112, avgSellThroughFish: 0.981, avgSellThroughEgg: 0.969 },
+        { rank: 4, storeCode: "AG08", storeName: "BHX Thị Trấn Núi Sập", cluster: "Cụm Thoại Sơn", revenue: 620000000, target: 600000000, targetRate: 1.0333, growthRate: 0.061, avgSellThroughFish: 0.962, avgSellThroughEgg: 0.964 },
+        { rank: 5, storeCode: "AG14", storeName: "BHX Châu Phú A", cluster: "Cụm Châu Đốc", revenue: 580000000, target: 590000000, targetRate: 0.9831, growthRate: 0.032, avgSellThroughFish: 0.945, avgSellThroughEgg: 0.970 },
+        { rank: 6, storeCode: "AG03", storeName: "BHX Mỹ Quý", cluster: "Cụm Long Xuyên", revenue: 540000000, target: 520000000, targetRate: 1.0385, growthRate: 0.075, avgSellThroughFish: 0.971, avgSellThroughEgg: 0.952 },
+        { rank: 7, storeCode: "AG19", storeName: "BHX Óc Eo", cluster: "Cụm Thoại Sơn", revenue: 510000000, target: 460000000, targetRate: 1.1087, growthRate: 0.141, avgSellThroughFish: 0.968, avgSellThroughEgg: 0.977 },
+        { rank: 8, storeCode: "AG22", storeName: "BHX Vĩnh Mỹ", cluster: "Cụm Châu Đốc", revenue: 460000000, target: 520000000, targetRate: 0.8846, growthRate: -0.064, avgSellThroughFish: 0.932, avgSellThroughEgg: 0.948 }
+      ],
+      dailyTrend: [
+        { date: "01/12/2026", revenue: 790000000, target: 760000000 },
+        { date: "02/12/2026", revenue: 810000000, target: 760000000 },
+        { date: "03/12/2026", revenue: 750000000, target: 770000000 },
+        { date: "04/12/2026", revenue: 830000000, target: 770000000 },
+        { date: "05/12/2026", revenue: 820000000, target: 770000000 },
+        { date: "06/12/2026", revenue: 850000000, target: 770000000 }
+      ],
+      alerts: [
+        { date: "06/12/2026", storeCode: "AG22", storeName: "BHX Vĩnh Mỹ", cluster: "Cụm Châu Đốc", severity: "CRITICAL", summary: "Hụt target (-11.5%) | Sell-through Cá/Hải sản 93.2% < 96%" },
+        { date: "06/12/2026", storeCode: "AG14", storeName: "BHX Châu Phú A", cluster: "Cụm Châu Đốc", severity: "WARNING", summary: "Sell-through Cá/Hải sản 94.5% < 96%" },
+        { date: "06/12/2026", storeCode: "AG03", storeName: "BHX Mỹ Quý", cluster: "Cụm Long Xuyên", severity: "WARNING", summary: "Sell-through Trứng 95.2% < 96%" }
+      ]
+    };
+
+    const isApiConfigured = () => API_URL && API_URL.startsWith("https://script.google.com");
+
+    // ================= KHỞI TẠO PHIÊN ĐĂNG NHẬP =================
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedUser = localStorage.getItem("bhx_9363_user");
+      if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+        enterDashboard();
+      }
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("loginUser").value.trim();
+      const password = document.getElementById("loginPass").value.trim();
+      const errorBox = document.getElementById("loginError");
+      const btn = document.getElementById("loginBtn");
+
+      errorBox.classList.add("hidden");
+
+      if (!isApiConfigured()) {
+        currentUser = { fullName: username || "Văn Nhẫn", role: "Quản lý khu vực (Demo)", cluster: "ALL", isDemo: true };
+        localStorage.setItem("bhx_9363_user", JSON.stringify(currentUser));
+        enterDashboard();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "ĐANG XÁC THỰC...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "login", username, password })
+        });
+        const json = await res.json();
+
+        if (json.status === "success") {
+          currentUser = json.user;
+          localStorage.setItem("bhx_9363_user", JSON.stringify(currentUser));
+          enterDashboard();
+        } else {
+          errorBox.textContent = json.message || "Đăng nhập thất bại";
+          errorBox.classList.remove("hidden");
+        }
+      } catch (err) {
+        errorBox.textContent = "Lỗi kết nối máy chủ Apps Script: " + err.message;
+        errorBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ĐĂNG NHẬP HỆ THỐNG";
+      }
+    });
+
+    document.getElementById("demoBypassBtn").addEventListener("click", () => {
+      currentUser = { fullName: "Văn Nhẫn", role: "Quản lý khu vực 9363", cluster: "ALL", isDemo: true };
+      localStorage.setItem("bhx_9363_user", JSON.stringify(currentUser));
+      enterDashboard();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("bhx_9363_user");
+      location.reload();
+    });
+
+    function enterDashboard() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+
+      document.getElementById("userDisplayName").textContent = currentUser.fullName || "User";
+      document.getElementById("userDisplayRole").textContent = currentUser.role || "Nhân viên";
+
+      if (!isApiConfigured() || currentUser.isDemo) {
+        document.getElementById("demoBadge").classList.remove("hidden");
+      }
+
+      fetchDashboardData();
+    }
+
+    // ================= TẢI & LỌC DỮ LIỆU TỪ APPS SCRIPT =================
+    async function fetchDashboardData() {
+      const loadingBar = document.getElementById("loadingBar");
+      const cluster = document.getElementById("filterCluster").value || "ALL";
+      const from = document.getElementById("filterFrom").value.trim();
+      const to = document.getElementById("filterTo").value.trim();
+
+      if (!isApiConfigured() || currentUser.isDemo) {
+        cachedDashboardData = MOCK_DATA;
+        populateClusterDropdown(MOCK_DATA.clusters);
+        renderDashboard(MOCK_DATA);
+        return;
+      }
+
+      loadingBar.classList.remove("hidden");
+      try {
+        const url = new URL(API_URL);
+        url.searchParams.set("action", "dashboard");
+        url.searchParams.set("cluster", currentUser.cluster && currentUser.cluster !== "ALL" ? currentUser.cluster : cluster);
+        if (from) url.searchParams.set("from", from);
+        if (to) url.searchParams.set("to", to);
+
+        const res = await fetch(url.toString());
+        const json = await res.json();
+
+        if (json.status === "success") {
+          cachedDashboardData = json.data;
+          populateClusterDropdown(json.data.clusters || []);
+          renderDashboard(json.data);
+        } else {
+          alert("Lỗi từ server: " + json.message);
+        }
+      } catch (err) {
+        alert("Không thể tải dữ liệu từ Google Sheets: " + err.message);
+      } finally {
+        loadingBar.classList.add("hidden");
+      }
+    }
+
+    function populateClusterDropdown(clusters) {
+      const select = document.getElementById("filterCluster");
+      const currentVal = select.value;
+      select.innerHTML = `<option value="ALL">Tất cả các cụm</option>`;
+      clusters.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        select.appendChild(opt);
+      });
+      if (currentUser && currentUser.cluster && currentUser.cluster !== "ALL") {
+        select.value = currentUser.cluster;
+        select.disabled = true;
+      } else if (currentVal) {
+        select.value = currentVal;
+      }
+    }
+
+    // ================= HIỂN THỊ DỮ LIỆU RA GIAO DIỆN =================
+    function renderDashboard(data) {
+      const { kpis, leaderboard, dailyTrend, alerts } = data;
+
+      // 1. Render KPIs
+      document.getElementById("kpiRevenue").textContent = formatVND(kpis.totalRevenue);
+      document.getElementById("kpiStoreCount").textContent = `${kpis.storeCount} siêu thị đang hoạt động`;
+      document.getElementById("kpiAchievement").textContent = (kpis.achievementRate * 100).toFixed(1) + "%";
+      document.getElementById("kpiTarget").textContent = `Target: ${formatVND(kpis.totalTarget)}`;
+
+      const growthPct = (kpis.growthVsPrevMonth * 100).toFixed(1);
+      const growthEl = document.getElementById("kpiGrowth");
+      growthEl.textContent = (kpis.growthVsPrevMonth >= 0 ? "+" : "") + growthPct + "%";
+      growthEl.className = `mt-2 text-2xl font-extrabold ${kpis.growthVsPrevMonth >= 0 ? "text-bhx-green" : "text-red-600"}`;
+
+      document.getElementById("kpiAlerts").textContent = kpis.alertCount;
+
+      // 2. Render Alerts
+      renderAlerts(alerts || []);
+
+      // 3. Render Charts
+      renderCharts(dailyTrend || [], leaderboard || []);
+
+      // 4. Render Leaderboard Table
+      renderLeaderboardTable(leaderboard || []);
+    }
+
+    function renderAlerts(alerts) {
+      const container = document.getElementById("alertList");
+      document.getElementById("alertBadgeCount").textContent = `${alerts.length} cảnh báo`;
+
+      if (alerts.length === 0) {
+        container.innerHTML = `<div class="col-span-full rounded-xl bg-emerald-50 p-4 text-center text-xs font-semibold text-bhx-green">Tuyệt vời! Toàn bộ siêu thị đều đạt chuẩn vận hành và Sell-through ≥ 96%.</div>`;
+        return;
+      }
+
+      container.innerHTML = alerts.map(a => {
+        const isCritical = a.severity === "CRITICAL";
+        return `
+          <div class="rounded-xl border ${isCritical ? "border-red-200 bg-red-50/70" : "border-amber-200 bg-amber-50/70"} p-3.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold ${isCritical ? "text-red-700" : "text-amber-800"}">${a.storeCode} - ${a.storeName}</span>
+              <span class="rounded px-1.5 py-0.5 text-[10px] font-bold ${isCritical ? "bg-red-600 text-white" : "bg-amber-500 text-white"}">${a.date}</span>
+            </div>
+            <p class="mt-1.5 text-xs font-medium text-slate-700">${a.summary}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCharts(dailyTrend, leaderboard) {
+      const ctx1 = document.getElementById("dailyChart").getContext("2d");
+      if (dailyChartInstance) dailyChartInstance.destroy();
+
+      dailyChartInstance = new Chart(ctx1, {
+        type: "bar",
+        data: {
+          labels: dailyTrend.map(d => d.date),
+          datasets: [
+            {
+              label: "Doanh thu (Triệu đ)",
+              data: dailyTrend.map(d => Math.round(d.revenue / 1000000)),
+              backgroundColor: "#008848",
+              borderRadius: 6
+            },
+            {
+              label: "Target (Triệu đ)",
+              data: dailyTrend.map(d => Math.round(d.target / 1000000)),
+              type: "line",
+              borderColor: "#f58220",
+              backgroundColor: "#f58220",
+              borderWidth: 2.5,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+
+      const topStores = leaderboard.slice(0, 6);
+      const ctx2 = document.getElementById("topStoreChart").getContext("2d");
+      if (topStoreChartInstance) topStoreChartInstance.destroy();
+
+      topStoreChartInstance = new Chart(ctx2, {
+        type: "bar",
+        data: {
+          labels: topStores.map(s => s.storeName.replace("BHX ", "")),
+          datasets: [{
+            label: "Doanh thu (Triệu đ)",
+            data: topStores.map(s => Math.round(s.revenue / 1000000)),
+            backgroundColor: ["#008848", "#10b981", "#34d399", "#f58220", "#fbbf24", "#94a3b8"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    function renderLeaderboardTable(leaderboard) {
+      const keyword = document.getElementById("searchStoreInput").value.trim().toLowerCase();
+      const filtered = leaderboard.filter(item =>
+        item.storeCode.toLowerCase().includes(keyword) ||
+        item.storeName.toLowerCase().includes(keyword) ||
+        item.cluster.toLowerCase().includes(keyword)
+      );
+
+      const tbody = document.getElementById("leaderboardBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-xs text-slate-400">Không tìm thấy siêu thị phù hợp</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(st => {
+        const fishPct = (st.avgSellThroughFish * 100).toFixed(1);
+        const eggPct = (st.avgSellThroughEgg * 100).toFixed(1);
+        const fishPass = st.avgSellThroughFish >= 0.96;
+        const eggPass = st.avgSellThroughEgg >= 0.96;
+        const targetPct = (st.targetRate * 100).toFixed(1);
+        const growthPct = (st.growthRate * 100).toFixed(1);
+
+        let rankBadge = `<span class="font-bold text-slate-500">#${st.rank}</span>`;
+        if (st.rank === 1) rankBadge = `<span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-bhx-yellow text-xs font-black text-bhx-dark">1</span>`;
+        if (st.rank === 2) rankBadge = `<span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-xs font-black text-slate-700">2</span>`;
+        if (st.rank === 3) rankBadge = `<span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-orange-200 text-xs font-black text-orange-800">3</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="px-3 py-3 text-center">${rankBadge}</td>
+            <td class="px-3 py-3 font-bold text-slate-700">${st.storeCode}</td>
+            <td class="px-3 py-3 font-semibold text-slate-900">${st.storeName}</td>
+            <td class="px-3 py-3 text-xs text-slate-500">${st.cluster}</td>
+            <td class="px-3 py-3 text-right font-bold text-slate-900">${formatVND(st.revenue)}</td>
+            <td class="px-3 py-3 text-right text-xs text-slate-500">${formatVND(st.target)}</td>
+            <td class="px-3 py-3 text-right font-bold ${st.targetRate >= 1 ? "text-bhx-green" : "text-red-600"}">${targetPct}%</td>
+            <td class="px-3 py-3 text-right text-xs font-bold ${st.growthRate >= 0 ? "text-emerald-600" : "text-red-500"}">
+              ${st.growthRate >= 0 ? "+" : ""}${growthPct}%
+            </td>
+            <td class="px-3 py-3 text-center">
+              <span class="rounded-full px-2 py-0.5 text-xs font-bold ${fishPass ? "bg-emerald-100 text-bhx-green" : "bg-red-100 text-red-600"}">
+                ${fishPct}%
+              </span>
+            </td>
+            <td class="px-3 py-3 text-center">
+              <span class="rounded-full px-2 py-0.5 text-xs font-bold ${eggPass ? "bg-emerald-100 text-bhx-green" : "bg-red-100 text-red-600"}">
+                ${eggPct}%
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function formatVND(num) {
+      return new Intl.NumberFormat("vi-VN").format(Math.round(num || 0)) + " đ";
+    }
+
+    // Sự kiện nút lọc & tìm kiếm nhanh
+    document.getElementById("applyFilterBtn").addEventListener("click", fetchDashboardData);
+    document.getElementById("refreshBtn").addEventListener("click", fetchDashboardData);
+    document.getElementById("searchStoreInput").addEventListener("input", () => {
+      if (cachedDashboardData) renderLeaderboardTable(cachedDashboardData.leaderboard || []);
+    });
+  </script>
+</body>
+</html>
